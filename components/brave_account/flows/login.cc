@@ -41,6 +41,7 @@ void Login::Step1(const std::string& email,
 
 void Login::Step2(const std::string& encrypted_login_token,
                   const std::string& client_mac,
+                  const std::string& export_key,
                   mojom::Authentication::LoginStep2Callback callback) {
   CHECK(!encrypted_login_token.empty());
   CHECK(!client_mac.empty());
@@ -57,7 +58,8 @@ void Login::Step2(const std::string& encrypted_login_token,
   request.body.client_mac = client_mac;
 
   SendFlowOwnedRequest<endpoints::LoginFinalize>(
-      std::move(request), &Login::OnStep2, std::move(callback));
+      std::move(request), &Login::OnStep2, std::move(callback),
+      DeriveKeyEncryptionKey(export_key));
 }
 
 void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
@@ -106,6 +108,7 @@ void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
 }
 
 void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
+                    const Key& key_encryption_key,
                     endpoints::LoginFinalize::Response response) {
   if (!response.body) {
     return std::move(callback).Run(
@@ -117,6 +120,7 @@ void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
   const auto status_code = CHECK_DEREF(response.status_code);
 
   std::string email;
+  std::string authentication_token;
   std::string encrypted_authentication_token;
 
   auto result =
@@ -127,11 +131,10 @@ void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
             return MakeServerError<mojom::LoginError>(status_code,
                                                       std::move(error_body));
           })
-          // expected<[SuccessBody        ], LoginErrorPtr> ==>
-          // expected<[LoginStep2ResultPtr], LoginErrorPtr>
+          // expected<[SuccessBody], LoginErrorPtr> ==>
+          // expected<[void       ], LoginErrorPtr>
           .and_then([&](auto success_body)
-                        -> base::expected<mojom::LoginStep2ResultPtr,
-                                          mojom::LoginErrorPtr> {
+                        -> base::expected<void, mojom::LoginErrorPtr> {
             if (success_body.auth_token.empty() || success_body.email.empty()) {
               return base::unexpected(MakeServerError<mojom::LoginError>(
                   status_code, mojom::LoginServerErrorCode::kInvalidResponse));
@@ -146,20 +149,39 @@ void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
             }
 
             email = std::move(success_body.email);
+            authentication_token = std::move(success_body.auth_token);
 
-            return mojom::LoginStep2Result::New();
+            return base::ok();
           });
+
+  if (!result.has_value()) {
+    return std::move(callback).Run(base::unexpected(std::move(result).error()));
+  }
+
+  GetOrCreateWrappingKey<mojom::LoginError>(
+      authentication_token, key_encryption_key, &Login::OnWrappingKey,
+      std::move(callback), std::move(email),
+      std::move(encrypted_authentication_token));
+}
+
+void Login::OnWrappingKey(
+    mojom::Authentication::LoginStep2Callback callback,
+    const std::string& email,
+    const std::string& encrypted_authentication_token,
+    base::expected<std::string, mojom::LoginErrorPtr> encrypted_wrapping_key) {
+  if (!encrypted_wrapping_key.has_value()) {
+    return std::move(callback).Run(
+        base::unexpected(std::move(encrypted_wrapping_key).error()));
+  }
 
   // See `FlowBase`'s class comment on ordering.
   // LoggedOut ==> LoggedIn (state swap).
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(mojom::LoginStep2Result::New());
 
-  if (success) {
-    CHECK(!email.empty());
-    CHECK(!encrypted_authentication_token.empty());
-    account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token);
-  }
+  CHECK(!email.empty());
+  CHECK(!encrypted_authentication_token.empty());
+  account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token,
+                                    *encrypted_wrapping_key);
 }
 
 }  // namespace brave_account
