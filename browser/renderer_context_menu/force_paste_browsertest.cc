@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 
 #include "base/run_loop.h"
 #include "base/test/run_until.h"
@@ -102,6 +103,25 @@ class ForcePasteBrowserTest : public InProcessBrowserTest {
                            content::EXECUTE_SCRIPT_NO_USER_GESTURE);
   }
 
+  // Waits until the text in `frame`'s textarea is `expected`, and returns it.
+  content::EvalJsResult WaitForTextareaValue(content::RenderFrameHost* frame,
+                                             const std::string& expected) {
+    return content::EvalJs(frame,
+                           content::JsReplace(R"(
+      new Promise(resolve => {
+        const check = () => {
+          if (textarea.value === $1) {
+            resolve(textarea.value);
+          }
+        };
+        check();
+        textarea.addEventListener('input', check);
+      })
+    )",
+                                              expected),
+                           content::EXECUTE_SCRIPT_NO_USER_GESTURE);
+  }
+
  private:
   std::optional<content::BrowserTestClipboardScope> clipboard_;
 };
@@ -113,11 +133,7 @@ IN_PROC_BROWSER_TEST_F(ForcePasteBrowserTest, PastesIntoSourceFrame) {
 
   menu->ExecuteCommand(IDC_CONTENT_CONTEXT_FORCE_PASTE, /*event_flags=*/0);
 
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    return content::EvalJs(subframe(), "textarea.value",
-                           content::EXECUTE_SCRIPT_NO_USER_GESTURE) ==
-           kClipboardText;
-  }));
+  ASSERT_EQ(kClipboardText, WaitForTextareaValue(subframe(), kClipboardText));
 }
 
 IN_PROC_BROWSER_TEST_F(ForcePasteBrowserTest,

@@ -166,6 +166,25 @@ class RewriteInPlaceBrowserTest : public InProcessBrowserTest {
                            content::EXECUTE_SCRIPT_NO_USER_GESTURE);
   }
 
+  // Waits until the text in `frame`'s textarea is `expected`, and returns it.
+  content::EvalJsResult WaitForTextareaValue(content::RenderFrameHost* frame,
+                                             const std::string& expected) {
+    return content::EvalJs(frame,
+                           content::JsReplace(R"(
+      new Promise(resolve => {
+        const check = () => {
+          if (textarea.value === $1) {
+            resolve(textarea.value);
+          }
+        };
+        check();
+        textarea.addEventListener('input', check);
+      })
+    )",
+                                              expected),
+                           content::EXECUTE_SCRIPT_NO_USER_GESTURE);
+  }
+
  private:
   static ai_chat::EngineConsumer::GenerationResultData MakeResultData(
       const std::string& text) {
@@ -191,10 +210,7 @@ IN_PROC_BROWSER_TEST_F(RewriteInPlaceBrowserTest, RewritesSourceFrame) {
   StreamRewrite("cd");
   CompleteRewrite();
 
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    return content::EvalJs(main_frame(), "textarea.value",
-                           content::EXECUTE_SCRIPT_NO_USER_GESTURE) == "abcd";
-  }));
+  ASSERT_EQ("abcd", WaitForTextareaValue(main_frame(), "abcd"));
 }
 
 IN_PROC_BROWSER_TEST_F(RewriteInPlaceBrowserTest,
@@ -228,10 +244,7 @@ IN_PROC_BROWSER_TEST_F(RewriteInPlaceBrowserTest,
 
   ASSERT_NO_FATAL_FAILURE(StartRewrite(*menu));
   StreamRewrite("ab");
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    return content::EvalJs(main_frame(), "textarea.value",
-                           content::EXECUTE_SCRIPT_NO_USER_GESTURE) == "ab";
-  }));
+  ASSERT_EQ("ab", WaitForTextareaValue(main_frame(), "ab"));
 
   ASSERT_NO_FATAL_FAILURE(FocusTextarea(subframe()));
   StreamRewrite("cd");
