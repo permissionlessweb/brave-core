@@ -94,6 +94,7 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     void dismiss() {
+        diagNtt62942("NttController", this, "dismiss tooltip=" + System.identityHashCode(mTooltip));
         CallbackController callbackController = mCallbackController;
         if (callbackController != null) {
             mCallbackController = null;
@@ -138,6 +139,13 @@ class NewTabTakeoverDisclosureTooltipController {
                 mTooltipFactory.create(
                         disclosureLabel.getContext(), disclosureLabel, mTooltipDelegate);
         mTooltip = tooltip;
+        diagNtt62942(
+                "NttController",
+                this,
+                "openTooltip tooltip="
+                        + System.identityHashCode(tooltip)
+                        + " fadeIn="
+                        + shouldFadeIn);
         if (shouldFadeIn) {
             tooltip.showWithFadeIn();
         } else {
@@ -146,6 +154,7 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     private void autoDisplay() {
+        diagNtt62942("NttController", this, "autoDisplay");
         if (!canAutoDisplay()) {
             return;
         }
@@ -180,5 +189,16 @@ class NewTabTakeoverDisclosureTooltipController {
 
     private int getRemainingDisplayCount() {
         return mPrefService.getInteger(BravePref.NEW_TAB_TAKEOVER_INFOBAR_REMAINING_DISPLAY_COUNT);
+    }
+
+    // TODO(NTT62942): Temporary diagnostics, remove before landing.
+    private static void diagNtt62942(String label, @Nullable Object owner, String message) {
+        org.chromium.base.Log.i(
+                "NTT62942",
+                "%d %s@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                label,
+                System.identityHashCode(owner),
+                message);
     }
 }

@@ -133,6 +133,12 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                         final int x = (int) event.getX();
                         final int y = (int) event.getY();
 
+                        if (event.getAction() == MotionEvent.ACTION_OUTSIDE) {
+                            diagNtt62942(
+                                    "PopupWindowTooltip",
+                                    PopupWindowTooltip.this,
+                                    "ACTION_OUTSIDE dismissed=" + mDismissed);
+                        }
                         if (!mDismissOnOutsideTouch
                                 && (event.getAction() == MotionEvent.ACTION_DOWN)
                                 && ((x < 0)
@@ -152,9 +158,17 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                     }
                 });
         mPopupWindow.setClippingEnabled(false);
+        diagNtt62942(
+                "PopupWindowTooltip",
+                PopupWindowTooltip.this,
+                "configPopupWindow exitTransition="
+                        + mPopupWindow.getExitTransition()
+                        + " animationStyle="
+                        + mPopupWindow.getAnimationStyle());
     }
 
     public void show() {
+        diagNtt62942("PopupWindowTooltip", PopupWindowTooltip.this, "show");
         verifyDismissed();
 
         mContentLayout.getViewTreeObserver().addOnGlobalLayoutListener(mLocationLayoutListener);
@@ -164,10 +178,25 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                 new Runnable() {
                     @Override
                     public void run() {
+                        diagNtt62942(
+                                "PopupWindowTooltip",
+                                PopupWindowTooltip.this,
+                                "postedShow dismissed="
+                                        + mDismissed
+                                        + " rootShown="
+                                        + (mRootView != null && mRootView.isShown())
+                                        + " anchorAttached="
+                                        + mAnchorView.isAttachedToWindow()
+                                        + " anchorShown="
+                                        + mAnchorView.isShown());
                         if (mDismissed) {
                             return;
                         }
                         if (mRootView.isShown()) {
+                            diagNtt62942(
+                                    "PopupWindowTooltip",
+                                    PopupWindowTooltip.this,
+                                    "showAtLocation");
                             mPopupWindow.showAtLocation(
                                     mRootView,
                                     Gravity.NO_GRAVITY,
@@ -293,11 +322,36 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         mContentView.setLayoutParams(contentViewParams);
 
         mContentLayout = linearLayout;
+        mContentLayout.addOnAttachStateChangeListener(
+                new View.OnAttachStateChangeListener() {
+                    @Override
+                    public void onViewAttachedToWindow(View v) {
+                        diagNtt62942(
+                                "PopupWindowTooltip",
+                                PopupWindowTooltip.this,
+                                "popupContentAttached");
+                    }
+
+                    @Override
+                    public void onViewDetachedFromWindow(View v) {
+                        diagNtt62942(
+                                "PopupWindowTooltip",
+                                PopupWindowTooltip.this,
+                                "popupContentDetached");
+                    }
+                });
         mContentLayout.setVisibility(View.INVISIBLE);
         mPopupWindow.setContentView(mContentLayout);
     }
 
     public void dismiss() {
+        diagNtt62942(
+                "PopupWindowTooltip",
+                PopupWindowTooltip.this,
+                "dismiss dismissed="
+                        + mDismissed
+                        + " popupShowing="
+                        + (mPopupWindow != null && mPopupWindow.isShowing()));
         if (mDismissed) return;
 
         mDismissed = true;
@@ -305,6 +359,10 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         if (mPopupWindow != null) {
             mPopupWindow.dismiss();
         }
+        diagNtt62942(
+                "PopupWindowTooltip",
+                PopupWindowTooltip.this,
+                "afterNativeDismiss contentAttached=" + mContentLayout.isAttachedToWindow());
     }
 
     /** Fades out the whole tooltip (content and arrow together) before dismissing it. */
@@ -344,6 +402,10 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
     @Override
     public void onDismiss() {
+        diagNtt62942(
+                "PopupWindowTooltip",
+                PopupWindowTooltip.this,
+                "onDismiss contentAttached=" + mContentLayout.isAttachedToWindow());
         mDismissed = true;
         mRootView = null;
         if (mOnDismissListener != null) mOnDismissListener.onDismiss(this);
@@ -682,5 +744,16 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
             mOnShowListener = onShowListener;
             return this;
         }
+    }
+
+    // TODO(NTT62942): Temporary diagnostics, remove before landing.
+    private static void diagNtt62942(String label, @Nullable Object owner, String message) {
+        Log.i(
+                "NTT62942",
+                "%d %s@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                label,
+                System.identityHashCode(owner),
+                message);
     }
 }

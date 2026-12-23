@@ -932,6 +932,11 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
     @Override
     protected void onDetachedFromWindow() {
+        diagNtt62942(
+                "BraveNewTabPageLayout",
+                this,
+                "onDetachedFromWindow controller="
+                        + System.identityHashCode(mDisclosureTooltipController));
         assertNonNull(mRecyclerView);
 
         if (mTopSitesTooltip != null) {
@@ -1355,6 +1360,13 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                 wasWallpaperShown
                         && mNtpImageGlobal instanceof Wallpaper
                         && ((Wallpaper) mNtpImageGlobal).shouldDisplayNewTabTakeoverDisclosure();
+        diagNtt62942(
+                "BraveNewTabPageLayout",
+                this,
+                "updateNewTabTakeoverDisclosure display="
+                        + shouldDisplayDisclosure
+                        + " controller="
+                        + System.identityHashCode(mDisclosureTooltipController));
         if (mNtpAdapter != null) {
             mNtpAdapter.setNewTabTakeoverDisclosureVisible(shouldDisplayDisclosure);
         }
@@ -1573,6 +1585,11 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                 new TabObserver() {
                     @Override
                     public void onPageLoadStarted(Tab tab, GURL url) {
+                        diagNtt62942(
+                                "BraveNewTabPageLayout",
+                                BraveNewTabPageLayout.this,
+                                "onPageLoadStarted controller="
+                                        + System.identityHashCode(mDisclosureTooltipController));
                         if (mDisclosureTooltipController != null) {
                             mDisclosureTooltipController.dismiss();
                         }
@@ -1684,5 +1701,16 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             new BraveRecentTabsSnackbarHelper();
                     snackbarHelper.showSnackbar(braveActivity);
                 });
+    }
+
+    // TODO(NTT62942): Temporary diagnostics, remove before landing.
+    private static void diagNtt62942(String label, @Nullable Object owner, String message) {
+        Log.i(
+                "NTT62942",
+                "%d %s@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                label,
+                System.identityHashCode(owner),
+                message);
     }
 }
