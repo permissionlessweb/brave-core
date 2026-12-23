@@ -7,8 +7,8 @@
 #include <optional>
 #include <string>
 
-#include "base/run_loop.h"
 #include "base/test/run_until.h"
+#include "base/test/test_future.h"
 #include "brave/app/brave_command_ids.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -23,6 +23,8 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/clipboard/clipboard.h"
+#include "ui/base/clipboard/clipboard_buffer.h"
 
 // The context menu's Force Paste must only paste into the document the menu was
 // opened on, like upstream's Paste and Paste and Match Style.
@@ -96,8 +98,13 @@ class ForcePasteBrowserTest : public InProcessBrowserTest {
   // Returns the text in `frame`'s textarea once the frame's widget has handled
   // its input, which includes the paste.
   content::EvalJsResult GetPastedText(content::RenderFrameHost* frame) {
-    // Force Paste reads the clipboard asynchronously, so let that finish.
-    base::RunLoop().RunUntilIdle();
+    // Force Paste reads the clipboard asynchronously. Wait for a later read, so
+    // that its read has called back too.
+    base::test::TestFuture<std::u16string> clipboard_read;
+    ui::Clipboard::GetForCurrentThread()->ReadText(
+        ui::ClipboardBuffer::kCopyPaste, /*data_dst=*/std::nullopt,
+        clipboard_read.GetCallback());
+    EXPECT_TRUE(clipboard_read.Wait());
     content::RunUntilInputProcessed(frame->GetRenderWidgetHost());
     return content::EvalJs(frame, "textarea.value",
                            content::EXECUTE_SCRIPT_NO_USER_GESTURE);

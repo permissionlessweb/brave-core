@@ -9,7 +9,6 @@
 #include <utility>
 
 #include "base/functional/callback.h"
-#include "base/run_loop.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/types/expected.h"
@@ -160,7 +159,6 @@ class RewriteInPlaceBrowserTest : public InProcessBrowserTest {
   // Returns the text in `frame`'s textarea once the frame's widget has handled
   // its input, which includes the edits that the rewrite sent.
   content::EvalJsResult GetTextareaValue(content::RenderFrameHost* frame) {
-    base::RunLoop().RunUntilIdle();
     content::RunUntilInputProcessed(frame->GetRenderWidgetHost());
     return content::EvalJs(frame, "textarea.value",
                            content::EXECUTE_SCRIPT_NO_USER_GESTURE);
