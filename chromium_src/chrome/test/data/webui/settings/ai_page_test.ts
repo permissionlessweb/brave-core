@@ -15,6 +15,8 @@ import type {
 import {
   BraveLeoAssistantBrowserProxyImpl,
   loadTimeData,
+  OperationResult,
+  PremiumStatus,
   PrefService,
   PrefsBrowserProxy,
   Router,
@@ -40,20 +42,6 @@ import {TestPrefsBrowserProxy} from './test_prefs_browser_proxy.js'
 // Brave's Leo assistant settings are Lit elements that talk to the browser
 // through mojo. The suites below install a test proxy before creating the
 // elements, which read the proxy instance when they are constructed.
-
-// Mirrors `ai_chat::mojom::PremiumStatus`.
-const PremiumStatus = {
-  Unknown: 0,
-  Inactive: 1,
-  Active: 2,
-  ActiveDisconnected: 3,
-}
-
-// Mirrors `ai_chat::mojom::OperationResult`.
-const OperationResult = {
-  Success: 0,
-  InvalidUrl: 1,
-}
 
 // Mirrors `ollama::mojom::kOllamaEndpoint`.
 const OLLAMA_ENDPOINT = 'http://localhost:11434/v1/chat/completions'
