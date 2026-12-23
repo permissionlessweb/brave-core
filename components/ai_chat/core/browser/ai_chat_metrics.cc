@@ -21,19 +21,47 @@
 #include "base/location.h"
 #include "base/metrics/histogram_functions_internal_overloads.h"
 #include "base/metrics/histogram_macros.h"
+#include "base/notreached.h"
 #include "base/time/time.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/p3a_utils/bucket.h"
 #include "brave/components/p3a_utils/feature_usage.h"
-#include "brave/components/sidebar/common/features.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/components/sidebar/common/features.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace ai_chat {
 
 namespace {
 
-using sidebar::features::SidebarDefaultMode;
+// Mirrors sidebar::features::SidebarDefaultMode so the experiment histograms
+// keep their shape on platforms without sidebar, where the arm is always kOff.
+enum class SidebarExperimentArm {
+  kOff,
+  kAlwaysOn,
+  kOnOneShot,
+  kMaxValue = kOnOneShot,
+};
+
+SidebarExperimentArm GetSidebarExperimentArm() {
+#if BUILDFLAG(ENABLE_SIDEBAR)
+  switch (sidebar::features::GetSidebarDefaultMode()) {
+    case sidebar::features::SidebarDefaultMode::kOff:
+      return SidebarExperimentArm::kOff;
+    case sidebar::features::SidebarDefaultMode::kAlwaysOn:
+      return SidebarExperimentArm::kAlwaysOn;
+    case sidebar::features::SidebarDefaultMode::kOnOneShot:
+      return SidebarExperimentArm::kOnOneShot;
+  }
+  NOTREACHED();
+#else
+  return SidebarExperimentArm::kOff;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
+}
 
 constexpr base::TimeDelta kReportInterval = base::Hours(24);
 constexpr base::TimeDelta kReportDebounceDelay = base::Seconds(3);
@@ -119,11 +147,11 @@ constexpr auto kContextSourceKeys =
 
 void ReportHistogramForSidebarExperiment(
     int value,
-    base::fixed_flat_map<SidebarDefaultMode, const char*, 3> name_map) {
-  auto current_mode = sidebar::features::GetSidebarDefaultMode();
+    base::fixed_flat_map<SidebarExperimentArm, const char*, 3> name_map) {
+  auto current_mode = GetSidebarExperimentArm();
 
-  for (int i = 0; i <= static_cast<int>(SidebarDefaultMode::kMaxValue); i++) {
-    SidebarDefaultMode i_mode = static_cast<SidebarDefaultMode>(i);
+  for (int i = 0; i <= static_cast<int>(SidebarExperimentArm::kMaxValue); i++) {
+    SidebarExperimentArm i_mode = static_cast<SidebarExperimentArm>(i);
     const char* histogram_name = name_map.at(i_mode);
 
     // If the mode applies for a given histogram name, report it as usual.
@@ -160,26 +188,27 @@ uint64_t ReportMostUsedMetric(
 }
 
 constexpr auto kEnabledHistogramNames =
-    base::MakeFixedFlatMap<SidebarDefaultMode, const char*>(
-        {{SidebarDefaultMode::kOff, kEnabledHistogramName},
-         {SidebarDefaultMode::kAlwaysOn, kEnabledSidebarEnabledAHistogramName},
-         {SidebarDefaultMode::kOnOneShot,
+    base::MakeFixedFlatMap<SidebarExperimentArm, const char*>(
+        {{SidebarExperimentArm::kOff, kEnabledHistogramName},
+         {SidebarExperimentArm::kAlwaysOn,
+          kEnabledSidebarEnabledAHistogramName},
+         {SidebarExperimentArm::kOnOneShot,
           kEnabledSidebarEnabledBHistogramName}});
 
 constexpr auto kUsageWeeklyHistogramNames =
-    base::MakeFixedFlatMap<SidebarDefaultMode, const char*>(
-        {{SidebarDefaultMode::kOff, kUsageWeeklyHistogramName},
-         {SidebarDefaultMode::kAlwaysOn,
+    base::MakeFixedFlatMap<SidebarExperimentArm, const char*>(
+        {{SidebarExperimentArm::kOff, kUsageWeeklyHistogramName},
+         {SidebarExperimentArm::kAlwaysOn,
           kUsageWeeklySidebarEnabledAHistogramName},
-         {SidebarDefaultMode::kOnOneShot,
+         {SidebarExperimentArm::kOnOneShot,
           kUsageWeeklySidebarEnabledBHistogramName}});
 
 constexpr auto kUsageDailyHistogramNames =
-    base::MakeFixedFlatMap<SidebarDefaultMode, const char*>(
-        {{SidebarDefaultMode::kOff, kUsageDailyHistogramName},
-         {SidebarDefaultMode::kAlwaysOn,
+    base::MakeFixedFlatMap<SidebarExperimentArm, const char*>(
+        {{SidebarExperimentArm::kOff, kUsageDailyHistogramName},
+         {SidebarExperimentArm::kAlwaysOn,
           kUsageDailySidebarEnabledAHistogramName},
-         {SidebarDefaultMode::kOnOneShot,
+         {SidebarExperimentArm::kOnOneShot,
           kUsageDailySidebarEnabledBHistogramName}});
 
 }  // namespace

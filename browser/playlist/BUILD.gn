@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 
 assert(enable_playlist)
 
@@ -63,8 +64,6 @@ source_set("impl") {
       "playlist_data_source.h",
     ]
     deps += [
-      "//brave/browser/ui/sidebar",
-      "//brave/components/sidebar/browser",
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/browser/ui/webui:favicon_source",
       "//components/favicon_base",
@@ -72,5 +71,12 @@ source_set("impl") {
       "//net",
       "//url",
     ]
+
+    if (enable_sidebar) {
+      deps += [
+        "//brave/browser/ui/sidebar",
+        "//brave/components/sidebar/browser",
+      ]
+    }
   }
 }

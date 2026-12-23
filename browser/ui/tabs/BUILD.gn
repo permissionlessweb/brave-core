@@ -14,6 +14,7 @@ import("//brave/components/local_ai/buildflags/buildflags.gni")
 import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
 import("//brave/components/request_otr/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/speedreader/common/buildflags/buildflags.gni")
 import("//brave/components/tabs//buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
@@ -112,7 +113,6 @@ if (!is_android) {
       "//brave/browser/ui:ui_features",
       "//brave/browser/ui/focus_mode",
       "//brave/browser/ui/side_panel",
-      "//brave/browser/ui/sidebar",
       "//brave/browser/ui/views/page_action",
       "//brave/components/brave_ads/buildflags",
       "//brave/components/brave_news/common/buildflags",
@@ -147,6 +147,10 @@ if (!is_android) {
       "//third_party/widevine/cdm:buildflags",
       "//ui/base",
     ]
+
+    if (enable_sidebar) {
+      deps += [ "//brave/browser/ui/sidebar" ]
+    }
 
     if (enable_ai_chat) {
       deps += [

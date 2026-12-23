@@ -14,6 +14,11 @@ mangle((root) => {
     throw new Error(
       `[Settings] Appearance page index: couldn't find cr-view-manager`)
   }
+  // The sidebar view stays unconditional even when enable_sidebar is false: a
+  // build-time "if expr" can't be used here because lit_mangler runs *after*
+  // if-expr preprocessing (see tools/grit/preprocess_if_expr.py), so it'd never
+  // get stripped. Without sidebar the custom element is never registered and no
+  // route switches to the view, so the tag is inert.
   viewManager.insertAdjacentHTML(
     'beforeend',
     `<settings-brave-appearance-tabs id="tabs" slot="view">

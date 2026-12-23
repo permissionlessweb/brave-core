@@ -14,6 +14,7 @@
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "ui/base/unowned_user_data/user_data_factory.h"
 
 class AIChatSidePanelTabTransferBridge;
@@ -70,7 +71,9 @@ class BraveBrowserWindowFeatures {
 
   const raw_ref<BrowserWindowInterface> browser_;
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   std::unique_ptr<sidebar::SidebarController> sidebar_controller_;
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   std::unique_ptr<BraveVPNController> brave_vpn_controller_;

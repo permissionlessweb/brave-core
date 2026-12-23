@@ -351,7 +351,7 @@
     Disable mute function in tab speaker icons
   </message>
 
-  <if expr="toolkit_views">
+  <if expr="enable_sidebar">
     <message name="IDS_SETTINGS_APPEARNCE_SETTINGS_SIDEBAR_PART_TITLE" desc="Title of sidebar part in settings">
       Sidebar
     </message>

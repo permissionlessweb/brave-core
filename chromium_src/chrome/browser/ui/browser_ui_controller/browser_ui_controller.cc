@@ -4,12 +4,16 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "base/check_is_test.h"
-#include "brave/browser/ui/sidebar/sidebar.h"
-#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "content/public/browser/invalidate_type.h"
 #include "content/public/browser/web_contents.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar.h"
+#include "brave/browser/ui/sidebar/sidebar_controller.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace {
 
@@ -23,6 +27,7 @@ void MaybeUpdateSidebarForUrlChange(BrowserWindowInterface& browser,
     return;
   }
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // SidebarController::From() can return a nullptr in unit tests.
   auto* sidebar_controller = sidebar::SidebarController::From(&browser);
   if (!sidebar_controller) {
@@ -34,6 +39,7 @@ void MaybeUpdateSidebarForUrlChange(BrowserWindowInterface& browser,
   } else {
     CHECK_IS_TEST();
   }
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 }
 
 }  // namespace

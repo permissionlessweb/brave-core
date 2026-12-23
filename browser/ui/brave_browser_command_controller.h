@@ -17,6 +17,7 @@
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "build/build_config.h"
 #include "chrome/browser/command_updater_impl.h"
@@ -106,7 +107,9 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   void UpdateCommandForBraveWallet();
 #endif
+#if BUILDFLAG(ENABLE_SIDEBAR)
   void UpdateCommandForSidebar();
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   void UpdateCommandForAIChat();
   void UpdateCommandForBraveVPN();
   void UpdateCommandForPlaylist();

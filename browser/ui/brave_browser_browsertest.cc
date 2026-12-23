@@ -7,9 +7,8 @@
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
-#include "brave/components/sidebar/browser/sidebar_service.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "chrome/browser/devtools/devtools_window_testing.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search/search.h"
@@ -42,6 +41,11 @@
 #include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/components/sidebar/browser/sidebar_service.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 using BraveBrowserBrowserTest = InProcessBrowserTest;
 
@@ -80,10 +84,12 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserWebUIBrowserTest,
                        BraveCommandsInWebUIBrowserWindow) {
   ASSERT_TRUE(WebUIBrowserWindow::FromBrowser(browser()));
 
+#if BUILDFLAG(ENABLE_SIDEBAR)
   // The sidebar has no UI to follow the show option in this window.
   sidebar::SidebarServiceFactory::GetForProfile(browser()->GetProfile())
       ->SetSidebarShowOption(
           sidebar::SidebarService::ShowSidebarOption::kShowNever);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
   // Nothing is selected in the omnibox, so there is no clean link to copy.
   EXPECT_FALSE(brave::HasSelectedURL(browser()));

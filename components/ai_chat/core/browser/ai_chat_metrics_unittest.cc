@@ -18,9 +18,13 @@
 #include "base/test/task_environment.h"
 #include "base/time/time.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
-#include "brave/components/sidebar/common/features.h"
+#include "brave/components/sidebar/buildflags/buildflags.h"
 #include "components/prefs/testing_pref_service.h"
 #include "testing/gtest/include/gtest/gtest.h"
+
+#if BUILDFLAG(ENABLE_SIDEBAR)
+#include "brave/components/sidebar/common/features.h"
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
 
 namespace ai_chat {
 
@@ -28,10 +32,13 @@ class AIChatMetricsUnitTest : public testing::Test {
  public:
   AIChatMetricsUnitTest()
       : task_environment_(base::test::TaskEnvironment::TimeSource::MOCK_TIME) {
+#if BUILDFLAG(ENABLE_SIDEBAR)
     // The sidebar default mode selects which histograms are reported; pin it to
-    // kOff so the unsuffixed histograms are the ones that get samples.
+    // kOff so the unsuffixed histograms are the ones that get samples. Without
+    // sidebar the arm is always kOff, so no pinning is needed.
     scoped_feature_list_.InitAndDisableFeature(
         sidebar::features::kSidebarShowAlwaysOnStable);
+#endif  // BUILDFLAG(ENABLE_SIDEBAR)
   }
 
   void SetUp() override {

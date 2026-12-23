@@ -6,6 +6,7 @@
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/containers/buildflags/buildflags.gni")
 import("//brave/components/local_ai/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//build/buildflag_header.gni")
 import("//pdf/features.gni")
 import("//printing/buildflags/buildflags.gni")
@@ -499,7 +500,6 @@ source_set("browser_tests") {
     sources = [
       "//chrome/browser/renderer_context_menu/render_view_context_menu_browsertest_util.cc",
       "//chrome/browser/renderer_context_menu/render_view_context_menu_browsertest_util.h",
-      "ai_chat_brave_search_throttle_browsertest.cc",
       "ai_chat_browsertest.cc",
       "ai_chat_conversation_entries_browsertest.cc",
       "ai_chat_conversation_task_browsertest.cc",
@@ -527,8 +527,6 @@ source_set("browser_tests") {
       "//brave/browser/ui",
       "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/side_panel/ai_chat",
-      "//brave/browser/ui/sidebar",
-      "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/browser/ui/views/side_panel/ai_chat",
       "//brave/browser/ui/webui/ai_chat",
       "//brave/components/ai_chat/content/browser",
@@ -540,7 +538,6 @@ source_set("browser_tests") {
       "//brave/components/constants",
       "//brave/components/l10n/common:test_support",
       "//brave/components/resources:strings_grit",
-      "//brave/components/sidebar/browser",
       "//brave/components/speedreader/common/buildflags",
       "//brave/components/text_recognition/common/buildflags",
       "//brave/components/tor/buildflags",
@@ -576,6 +573,18 @@ source_set("browser_tests") {
       "//ui/base/clipboard:clipboard_test_support",
       "//ui/message_center/public/cpp",
     ]
+
+    if (enable_sidebar) {
+      # The whole file asserts that Brave Search's "Open AI Chat" button opens
+      # Leo in the sidebar, so there is nothing left to test without it.
+      sources += [ "ai_chat_brave_search_throttle_browsertest.cc" ]
+
+      deps += [
+        "//brave/browser/ui/sidebar",
+        "//brave/browser/ui/sidebar:sidebar_impl",
+        "//brave/components/sidebar/browser",
+      ]
+    }
 
     if (enable_local_ai) {
       sources += [ "tools/history_search_tool_browsertest.cc" ]

@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
+import("//brave/components/sidebar/buildflags/buildflags.gni")
 import("//brave/components/text_recognition/common/buildflags/buildflags.gni")
 import("//build/config/features.gni")
 import("//tools/json_schema_compiler/json_schema_api.gni")
@@ -146,7 +147,7 @@ static_library("browser") {
     "//brave/components/p3a_utils",
     "//brave/components/resources:static_resources_grit",
     "//brave/components/resources:strings_grit",
-    "//brave/components/sidebar/common",
+    "//brave/components/sidebar/buildflags",
     "//brave/components/skus/common:mojom",
     "//brave/components/text_recognition/common/buildflags",
     "//brave/components/time_period_storage",
@@ -174,6 +175,10 @@ static_library("browser") {
     "//ui/base/clipboard",
     "//url",
   ]
+
+  if (enable_sidebar) {
+    deps += [ "//brave/components/sidebar/common" ]
+  }
 
   if (enable_text_recognition) {
     deps += [ "//brave/components/text_recognition/browser" ]
@@ -239,7 +244,7 @@ source_set("unit_tests") {
     "//brave/components/constants",
     "//brave/components/l10n/common:test_support",
     "//brave/components/resources:strings_grit",
-    "//brave/components/sidebar/common",
+    "//brave/components/sidebar/buildflags",
     "//brave/components/skus/browser",
     "//brave/components/skus/common",
     "//brave/components/skus/common:mojom",
@@ -261,6 +266,10 @@ source_set("unit_tests") {
     "//ui/base",
     "//ui/gfx:test_support",
   ]
+
+  if (enable_sidebar) {
+    deps += [ "//brave/components/sidebar/common" ]
+  }
 
   if (!is_ios) {
     # TODO(https://github.com/brave/brave-browser/issues/47827)
