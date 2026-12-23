@@ -12,7 +12,9 @@ substitutions:
       on this branch.
     regex:
       re_pattern: '(if\s*\()(WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture\()'
-      replace: '\1base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing) &&\n      \2'
+      replace:
+        '\1base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing)
+        &&\n      \2'
 
   - description: Make kPwaNavigationCapturing available.
     add_include:
