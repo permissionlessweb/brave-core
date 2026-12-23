@@ -16,7 +16,7 @@ import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
 import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
 import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
-import {Route} from '../router.js';
+import {Route, RouteObserverMixinLit} from '../router.js';
 import {routes} from '../route.js';
 import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
 import {SearchableViewContainerMixinLit} from '../settings_page/searchable_view_container_mixin_lit.js';
@@ -33,7 +33,8 @@ import {getHtml} from './brave_sync_page_index.html.js'
  */
 
 const SettingsBraveSyncPageIndexElementBase =
-  SearchableViewContainerMixinLit(I18nMixinLit(WebUiListenerMixinLit(CrLitElement)))
+  SearchableViewContainerMixinLit(RouteObserverMixinLit(
+      I18nMixinLit(WebUiListenerMixinLit(CrLitElement))))
 
 export interface SettingsBraveSyncPageIndexElement {
   $: {
