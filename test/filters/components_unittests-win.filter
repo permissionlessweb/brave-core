@@ -7,16 +7,8 @@
 
 # #ci-only-failure
 # These tests pass locally but fail on CI
--FileAnalysisRequestBaseTest.NoHashForHugeFilesWhenAsyncHashComputationEnabled
-
-# #undiagnosed
-# Fails for Brave, cause not yet known. It runs against the host's real Windows
-# Delivery Optimization service and a local test server, and Brave doesn't
-# override or patch the downloader. Upstream doesn't confirm it as a flake:
-# is_upstream_flake.py reports STABLE on refs/branch-heads/8219
-# (win11-arm64-rel-tests) and on main (Win11 Tests x64, win11-rel, win-rel and
-# the arm64 builders).
 -DeliveryOptimizationDownloaderIntegrationTest.FailsFastOnTooManyRequests
+-FileAnalysisRequestBaseTest.NoHashForHugeFilesWhenAsyncHashComputationEnabled
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
