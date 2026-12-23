@@ -41,6 +41,10 @@ import org.chromium.chrome.R;
 public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
     private static final String TAG = PopupWindowTooltip.class.getSimpleName();
 
+    // TODO(NTT62942): Temporary diagnostics, remove before landing.
+    private static final long[] DIAG_POST_DISMISS_CHECKS_MS = {1000, 5000};
+    private static final int DIAG_MAX_LOGGED_DECOR_PRE_DRAWS = 5;
+
     // Default Resources
     private static final int DEFAULT_POPUP_WINDOW_STYLE_RES = android.R.attr.popupWindowStyle;
     private static final int DEFAULT_ARROW_COLOR_RES = R.color.shields_tooltip_arrow_color_1;
@@ -161,10 +165,117 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         diagNtt62942(
                 "PopupWindowTooltip",
                 PopupWindowTooltip.this,
+                "platformDefault exitTransition=" + mPopupWindow.getExitTransition());
+        diagNtt62942(
+                "PopupWindowTooltip",
+                PopupWindowTooltip.this,
                 "configPopupWindow exitTransition="
                         + mPopupWindow.getExitTransition()
                         + " animationStyle="
-                        + mPopupWindow.getAnimationStyle());
+                        + mPopupWindow.getAnimationStyle()
+                        + " animatorDurationScale="
+                        + diagNtt62942GlobalScale(
+                                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE)
+                        + " transitionAnimationScale="
+                        + diagNtt62942GlobalScale(
+                                android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE)
+                        + " windowAnimationScale="
+                        + diagNtt62942GlobalScale(
+                                android.provider.Settings.Global.WINDOW_ANIMATION_SCALE)
+                        + " animatorsEnabled="
+                        + android.animation.ValueAnimator.areAnimatorsEnabled());
+        android.transition.Transition exitTransition = mPopupWindow.getExitTransition();
+        if (exitTransition != null) {
+            exitTransition.addListener(
+                    new android.transition.TransitionListenerAdapter() {
+                        @Override
+                        public void onTransitionStart(android.transition.Transition t) {
+                            diagNtt62942Transition("start", t);
+                        }
+
+                        @Override
+                        public void onTransitionEnd(android.transition.Transition t) {
+                            diagNtt62942Transition("end", t);
+                        }
+
+                        @Override
+                        public void onTransitionCancel(android.transition.Transition t) {
+                            diagNtt62942Transition("cancel", t);
+                        }
+
+                        @Override
+                        public void onTransitionPause(android.transition.Transition t) {
+                            diagNtt62942Transition("pause", t);
+                        }
+
+                        @Override
+                        public void onTransitionResume(android.transition.Transition t) {
+                            diagNtt62942Transition("resume", t);
+                        }
+                    });
+        }
+    }
+
+    private float diagNtt62942GlobalScale(String name) {
+        return android.provider.Settings.Global.getFloat(
+                mContext.getContentResolver(), name, /* def= */ 1f);
+    }
+
+    private void diagNtt62942Transition(String event, android.transition.Transition transition) {
+        diagNtt62942(
+                "PopupWindowTooltip",
+                PopupWindowTooltip.this,
+                "exitTransition "
+                        + event
+                        + " transition@"
+                        + System.identityHashCode(transition)
+                        + " duration="
+                        + transition.getDuration());
+    }
+
+    private void diagNtt62942PopupDecor(String when) {
+        View decor = mContentLayout.getRootView();
+        diagNtt62942(
+                "PopupWindowTooltip",
+                PopupWindowTooltip.this,
+                when
+                        + " decor="
+                        + decor.getClass().getName()
+                        + " decorAttached="
+                        + decor.isAttachedToWindow()
+                        + " decorLaidOut="
+                        + decor.isLaidOut()
+                        + " decorWindowVisibility="
+                        + decor.getWindowVisibility()
+                        + " decorLayoutRequested="
+                        + decor.isLayoutRequested()
+                        + " contentAttached="
+                        + mContentLayout.isAttachedToWindow()
+                        + " contentShown="
+                        + mContentLayout.isShown());
+    }
+
+    private void diagNtt62942WatchPopupDecorPreDraws() {
+        View decor = mContentLayout.getRootView();
+        if (!decor.isAttachedToWindow()) {
+            return;
+        }
+        ViewTreeObserver observer = decor.getViewTreeObserver();
+        observer.addOnPreDrawListener(
+                new ViewTreeObserver.OnPreDrawListener() {
+                    private int mCount;
+
+                    @Override
+                    public boolean onPreDraw() {
+                        mCount++;
+                        diagNtt62942PopupDecor("popupDecorPreDraw#" + mCount);
+                        if (mCount >= DIAG_MAX_LOGGED_DECOR_PRE_DRAWS
+                                && decor.getViewTreeObserver().isAlive()) {
+                            decor.getViewTreeObserver().removeOnPreDrawListener(this);
+                        }
+                        return true;
+                    }
+                });
     }
 
     public void show() {
@@ -405,7 +516,16 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         diagNtt62942(
                 "PopupWindowTooltip",
                 PopupWindowTooltip.this,
-                "onDismiss contentAttached=" + mContentLayout.isAttachedToWindow());
+                "onDismiss contentAttached=" + mContentLayout.isAttachedToWindow(),
+                new Throwable("onDismiss caller"));
+        diagNtt62942PopupDecor("onDismissPopupDecor");
+        diagNtt62942WatchPopupDecorPreDraws();
+        for (long delayMs : DIAG_POST_DISMISS_CHECKS_MS) {
+            org.chromium.base.task.PostTask.postDelayedTask(
+                    org.chromium.base.task.TaskTraits.UI_DEFAULT,
+                    () -> diagNtt62942PopupDecor(delayMs + "msAfterOnDismiss"),
+                    delayMs);
+        }
         mDismissed = true;
         mRootView = null;
         if (mOnDismissListener != null) mOnDismissListener.onDismiss(this);
@@ -755,5 +875,17 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                 label,
                 System.identityHashCode(owner),
                 message);
+    }
+
+    private static void diagNtt62942(
+            String label, @Nullable Object owner, String message, Throwable stack) {
+        Log.i(
+                "NTT62942",
+                "%d %s@%d %s",
+                android.os.SystemClock.uptimeMillis(),
+                label,
+                System.identityHashCode(owner),
+                message,
+                stack);
     }
 }
