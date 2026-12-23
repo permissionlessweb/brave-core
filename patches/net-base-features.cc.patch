@@ -1,5 +1,5 @@
 diff --git a/net/base/features.cc b/net/base/features.cc
-index cb108b6242a2ba10011124d5742a8d8693497e93..838256507b5828e6c2a7e93d592ecc4dca94f8d0 100644
+index 03cb3d14a595054df2b487a8e3609997fca2ee9d..1ce3058d8bd681ae06ea4262fb2f587c8c0b06c1 100644
 --- a/net/base/features.cc
 +++ b/net/base/features.cc
 @@ -257,8 +257,8 @@ BASE_FEATURE(kSplitCacheByNetworkIsolationKey,

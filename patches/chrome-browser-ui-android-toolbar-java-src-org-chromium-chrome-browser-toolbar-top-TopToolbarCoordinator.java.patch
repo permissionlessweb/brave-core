@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
-index e0c392058291e801b26e9107852f9274f1c7f74d..9ad73007ee13386c0e7a82328e9aa86e8c89aad1 100644
+index cf2269afb2b2e7c12a7c13ad93ee8d1c454c2def..91de33f4db7ed15d4d0538db0c8e62d92d24a6d0 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarCoordinator.java
-@@ -320,7 +320,7 @@ public class TopToolbarCoordinator implements Toolbar, TopControlLayer {
+@@ -327,7 +327,7 @@ public class TopToolbarCoordinator implements Toolbar, TopControlLayer {
                          mToolbarLayout,
                          () -> toolbarDataProvider.getTab());
  

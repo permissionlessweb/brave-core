@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.h b/chrome/browser/bookmarks/android/bookmark_bridge.h
-index 644814b9fcc64b2fbc06542efe4998b1873e8008..e5f19cc329d1330dc3021a4e2222016ca03b1a11 100644
+index 7e0896add9202abb041d736c761939ba96459150..1d2267977cb22436fdd142b41e79d51d71e80616 100644
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.h
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.h
 @@ -18,6 +18,7 @@
@@ -10,7 +10,7 @@ index 644814b9fcc64b2fbc06542efe4998b1873e8008..e5f19cc329d1330dc3021a4e2222016c
  #include "chrome/browser/partnerbookmarks/partner_bookmarks_shim.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/profiles/profile_observer.h"
-@@ -34,9 +35,15 @@
+@@ -35,9 +36,15 @@
  #include "components/reading_list/core/reading_list_model.h"
  #include "components/reading_list/core/reading_list_model_observer.h"
  #include "components/signin/public/identity_manager/identity_manager.h"
@@ -26,7 +26,7 @@ index 644814b9fcc64b2fbc06542efe4998b1873e8008..e5f19cc329d1330dc3021a4e2222016c
  class BookmarkBridgeTest;
  
  namespace bookmarks {
-@@ -318,6 +325,21 @@ class BookmarkBridge : public ProfileObserver,
+@@ -321,6 +328,21 @@ class BookmarkBridge : public ProfileObserver,
      return loading_notification_sent_;
    }
  

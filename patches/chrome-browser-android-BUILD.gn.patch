@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/android/BUILD.gn b/chrome/browser/android/BUILD.gn
-index df547780cbd5d6ae1f3e17abc629db39d92e7c7d..24aa79485fd4758f7aa8e8e0e390b25c1ca765b7 100644
+index 86dda5397be1ac2cac1d066521f384c599d4329f..f9f8d0c8d60e6e6058e3f7da319d22199af7c47c 100644
 --- a/chrome/browser/android/BUILD.gn
 +++ b/chrome/browser/android/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index df547780cbd5d6ae1f3e17abc629db39d92e7c7d..24aa79485fd4758f7aa8e8e0e390b25c
  import("//build/config/buildflags_paint_preview.gni")
  import("//chrome/android/features/dev_ui/dev_ui_module.gni")
  import("//chrome/common/features.gni")
-@@ -1149,6 +1150,7 @@ if (is_android) {
+@@ -1168,6 +1169,7 @@ if (is_android) {
        "//components/ukm",
        "//ui/snapshot",
      ]

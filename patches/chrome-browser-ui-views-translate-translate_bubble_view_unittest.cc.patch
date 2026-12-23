@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc b/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc
-index f14257abc3e8dfa22c9bae9d95a24f18d5bfe69e..39e979317a1326d3f85757352c210df50498bf86 100644
+index 73b058b6d125cdf8d5cf4e7e9e5bd689c47f99f9..7422a2d577dc4b806559b0caf9a35a584e8b65e9 100644
 --- a/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc
 +++ b/chrome/browser/ui/views/translate/translate_bubble_view_unittest.cc
-@@ -249,6 +249,7 @@ class TranslateBubbleViewTest : public ChromeViewsTestBase {
+@@ -254,6 +254,7 @@ class TranslateBubbleViewTest : public ChromeViewsTestBase {
  
   protected:
    void SetUp() override {

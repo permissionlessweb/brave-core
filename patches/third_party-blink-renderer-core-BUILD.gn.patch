@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
-index 2b891ab39f35af595a999a56c09ff7e3d805f768..ac7ea636bbae7dd68cda3a64828ee4d50e96b383 100644
+index 01af607c75d46308755c6bcf088264bcaa2c38b1..583be37234d60ebcb2158c2fa743a9443f5bac20 100644
 --- a/third_party/blink/renderer/core/BUILD.gn
 +++ b/third_party/blink/renderer/core/BUILD.gn
 @@ -263,6 +263,7 @@ component("core") {

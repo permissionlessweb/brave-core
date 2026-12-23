@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/common/autofill_features.h b/components/autofill/core/common/autofill_features.h
-index ed7d1c235c6101cfe87d20d21b7dff7c73fff068..d958e3cf1dcd18a1a87c2106b648cda3b3847a4c 100644
+index 1ca8a12548017a42a589dbe967977488415ae07e..c207746992428012b69b7454df305cc3303b1b68 100644
 --- a/components/autofill/core/common/autofill_features.h
 +++ b/components/autofill/core/common/autofill_features.h
-@@ -108,7 +108,7 @@ COMPONENT_EXPORT(AUTOFILL)
+@@ -110,7 +110,7 @@ COMPONENT_EXPORT(AUTOFILL)
  BASE_DECLARE_FEATURE_PARAM(std::string,
                             kAutofillAiSavePromptSurveyDeclinedTriggerId);
  COMPONENT_EXPORT(AUTOFILL)
@@ -11,7 +11,7 @@ index ed7d1c235c6101cfe87d20d21b7dff7c73fff068..d958e3cf1dcd18a1a87c2106b648cda3
  COMPONENT_EXPORT(AUTOFILL)
  BASE_DECLARE_FEATURE_PARAM(base::TimeDelta, kAutofillAiServerModelCacheAge);
  COMPONENT_EXPORT(AUTOFILL)
-@@ -166,11 +166,11 @@ COMPONENT_EXPORT(AUTOFILL)
+@@ -168,11 +168,11 @@ COMPONENT_EXPORT(AUTOFILL)
  DECLARE_FEATURE_WITH_MOBILE_COUNTRY_RESTRICTION(
      kAutofillAiWalletVehicleRegistration);
  COMPONENT_EXPORT(AUTOFILL)
@@ -25,7 +25,7 @@ index ed7d1c235c6101cfe87d20d21b7dff7c73fff068..d958e3cf1dcd18a1a87c2106b648cda3
  COMPONENT_EXPORT(AUTOFILL)
  BASE_DECLARE_FEATURE_PARAM(std::string,
                             kAutofillAmbientAutofillSupportedEntityTypes);
-@@ -188,8 +188,7 @@ COMPONENT_EXPORT(AUTOFILL)
+@@ -190,8 +190,7 @@ COMPONENT_EXPORT(AUTOFILL)
  BASE_DECLARE_FEATURE_WITH_COUNTRY_RESTRICTIONS(
      kAutofillAmbientAutofillSpiiCache);
  COMPONENT_EXPORT(AUTOFILL)
