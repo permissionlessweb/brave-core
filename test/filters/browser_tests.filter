@@ -3321,6 +3321,14 @@
 -ContextualTasksContextMenuAskGoogleBrowserTest.HistogramRecordedOnAskGoogleClick
 -ContextualTasksContextMenuSubmenuBrowserTest.SubmenuShownWhenSubmenuFeatureEnabled
 
+# #contextual-tasks-side-panel-disabled
+# These tests fail because we disable kContextualTasksSidePanel
+-ContextualTasksLensInteractionWebUiComposeboxBrowserTest.SubsequentRegionSelectionFromComposeboxAddsVisualSelection
+-ChromeAutocompleteProviderClientAskGCoBrowseWithLensOverlayTest.OpensSidePanelAndLensOverlaySimultaneously
+-ChromeAutocompleteProviderClientAskGComposeboxTest.ShouldOpenComposeboxForAskG
+-ChromeAutocompleteProviderClientAskGCoBrowseTest.CreatesContextualSessionHandleWhenNoneExists
+-ChromeAutocompleteProviderClientAskGCoBrowseTest.OpensSidePanel
+
 # #dbsc-third-party-ephemeral
 # These tests assert third-party (cross-site) Device Bound Session behavior,
 # but Brave disables DBSC for requests served from third-party ephemeral
