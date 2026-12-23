@@ -1,0 +1,37 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
+index 0369bbbcf6d6dc2bb096c7f070b5e88e50c9003e..52ba3b2d0ec59ce55a271ee58cfb85a978bdf348 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
+@@ -66,6 +66,10 @@ public class DateOrderedListCoordinator implements ToolbarCoordinator.ToolbarLis
+          *                 The callback value represents whether or not the deletion should occur.
+          */
+         void canDelete(List<OfflineItem> items, Callback<Boolean> callback);
++
++        default void canClear(List<OfflineItem> items, Callback<Boolean> callback) {
++            callback.onResult(true);
++        }
+     }
+ 
+     /**
+@@ -343,6 +347,21 @@ public class DateOrderedListCoordinator implements ToolbarCoordinator.ToolbarLis
+         return mMediator.shareSelectedItems();
+     }
+ 
++    @Override
++    public void clearSelectedItemsFromList() {
++        mMediator.clearSelectedItemsFromList();
++    }
++
++    @Override
++    public void clearAllFromList() {
++        mMediator.clearAllFromList();
++    }
++
++    @Override
++    public void deleteAllDownloads() {
++        mMediator.deleteAllDownloads();
++    }
++
+     /** Called to handle a back press event. */
+     public boolean handleBackPressed() {
+         return mMediator.onBackPressed();

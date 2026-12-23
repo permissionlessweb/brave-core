@@ -1,0 +1,45 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/DeleteUndoCoordinator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/DeleteUndoCoordinator.java
+index bb5eeff01483ccfc09831a0c69f7fa96a2fc6e92..cbb0fb61013a92e7a9c889ec9beb9298a1fc9c22 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/DeleteUndoCoordinator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/snackbars/DeleteUndoCoordinator.java
+@@ -10,6 +10,7 @@ import org.chromium.base.Callback;
+ import org.chromium.base.ContextUtils;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.browser.download.home.list.DateOrderedListCoordinator.DeleteController;
+ import org.chromium.chrome.browser.download.internal.R;
+ import org.chromium.chrome.browser.ui.messages.snackbar.Snackbar;
+ import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
+@@ -17,13 +18,14 @@ import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager.Snackbar
+ import org.chromium.components.offline_items_collection.OfflineItem;
+ 
+ import java.util.Collection;
++import java.util.List;
+ 
+ /**
+  * A coordinator that is responsible for processing {@link OfflineItem} deletion requests and -
+  * based on a user decision or inaction - approve or reject the request.
+  */
+ @NullMarked
+-public class DeleteUndoCoordinator {
++public class DeleteUndoCoordinator implements DeleteController {
+     private final SnackbarManager mView;
+     private final SnackbarController mController;
+ 
+@@ -33,6 +35,16 @@ public class DeleteUndoCoordinator {
+         mController = new SnackbarControllerImpl();
+     }
+ 
++    @Override
++    public void canDelete(List<OfflineItem> items, Callback<Boolean> callback) {
++        showSnackbar(items, callback);
++    }
++
++    @Override
++    public void canClear(List<OfflineItem> items, Callback<Boolean> callback) {
++        BraveClearUndoSnackbar.show(mView, mController, items, callback);
++    }
++
+     /** Destroys this coordinator.  This will dismiss all outstanding snackbars with no action. */
+     public void destroy() {
+         mView.dismissSnackbars(mController);

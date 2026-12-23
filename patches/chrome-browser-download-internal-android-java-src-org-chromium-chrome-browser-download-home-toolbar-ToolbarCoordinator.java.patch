@@ -1,0 +1,54 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
+index 7d4778f76c1387f07839a1df82ef3867b915b4e0..b6618f5e4298cf39b361bad15c3a65b292e2730c 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
+@@ -9,6 +9,7 @@ import android.view.LayoutInflater;
+ import android.view.MenuItem;
+ import android.view.View;
+ import android.view.ViewGroup;
++import android.widget.PopupMenu;
+ 
+ import org.chromium.base.supplier.NonNullObservableSupplier;
+ import org.chromium.base.supplier.ObservableSuppliers;
+@@ -45,6 +46,12 @@ public class ToolbarCoordinator implements SelectionObserver<ListItem>, BackPres
+          */
+         int shareSelectedItems();
+ 
++        void clearSelectedItemsFromList();
++
++        void clearAllFromList();
++
++        void deleteAllDownloads();
++
+         /**
+          * Invoked when user starts a search on download home.
+          * @param query The search text on which downloads will be filtered.
+@@ -71,6 +78,7 @@ public class ToolbarCoordinator implements SelectionObserver<ListItem>, BackPres
+ 
+     private final ViewGroup mView;
+     private final DownloadHomeToolbar mToolbar;
++    private @Nullable PopupMenu mMoreMenu;
+     private final FadingShadowView mShadow;
+     private final SettableNonNullObservableSupplier<Boolean> mBackPressStateSupplier =
+             ObservableSuppliers.createNonNull(false);
+@@ -137,6 +145,7 @@ public class ToolbarCoordinator implements SelectionObserver<ListItem>, BackPres
+ 
+     /** Called when the activity/native page is destroyed. */
+     public void destroy() {
++        if (mMoreMenu != null) mMoreMenu.dismiss();
+         mToolbar.destroy();
+     }
+ 
+@@ -206,6 +215,12 @@ public class ToolbarCoordinator implements SelectionObserver<ListItem>, BackPres
+         } else if (item.getItemId() == R.id.selection_mode_share_menu_id) {
+             mListActionDelegate.shareSelectedItems();
+             return true;
++        } else if (item.getItemId() == R.id.selection_mode_clear_from_list_menu_id) {
++            mListActionDelegate.clearSelectedItemsFromList();
++            return true;
++        } else if (item.getItemId() == R.id.more_menu_id) {
++            mMoreMenu = BraveDownloadMoreMenu.show(mToolbar, mListActionDelegate, mMoreMenu);
++            return true;
+         } else if (item.getItemId() == R.id.search_menu_id) {
+             mToolbar.showSearchView(true);
+             updateShadowVisibility();

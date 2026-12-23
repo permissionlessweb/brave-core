@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java
+index 2fbeb8619cd4019c0589913cbf94aff76a24ea91..0cc7f047096918bb980ac8ab27e1743b165a3876 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/ListProperties.java
+@@ -77,6 +77,9 @@ public interface ListProperties {
+     WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_REMOVE =
+             new WritableObjectPropertyKey<>();
+ 
++    WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_CLEAR_FROM_LIST =
++            new WritableObjectPropertyKey<>();
++
+     /** The callback for when a UI action should rename a {@link OfflineItem}. */
+     WritableObjectPropertyKey<Callback<OfflineItem>> CALLBACK_RENAME =
+             new WritableObjectPropertyKey<>();
+@@ -122,6 +125,7 @@ public interface ListProperties {
+                 CALLBACK_CANCEL,
+                 CALLBACK_SHARE,
+                 CALLBACK_REMOVE,
++                CALLBACK_CLEAR_FROM_LIST,
+                 CALLBACK_RENAME,
+                 CALLBACK_OPEN_WITH,
+                 PROVIDER_VISUALS,

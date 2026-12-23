@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java
+index 4aeeb7d388eaafc85cab7db85226c01fe84d7840..30f2b557416d8a80d337dc27a314750ab40c9d5e 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerCoordinatorImpl.java
+@@ -86,7 +86,7 @@ class DownloadManagerCoordinatorImpl
+                         config,
+                         exploreOfflineTabVisibilitySupplier,
+                         provider,
+-                        mDeleteCoordinator::showSnackbar,
++                        mDeleteCoordinator,
+                         mSelectionDelegate,
+                         this::notifyFilterChanged,
+                         createDateOrderedListObserver(),
