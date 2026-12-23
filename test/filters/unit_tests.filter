@@ -1487,8 +1487,8 @@
 # These tests fail because we override colors.
 -ContextualTasksOnboardingBubbleViewTest.AcceptButtonDoesNotAppearDisabledWhenInactive
 
-# #contextual-tasks-side-panel-disabled
-# These tests fail because we disable kContextualTasksSidePanel
+# #contextual-tasks-panel-disabled
+# These tests fail because we disable kContextualTasksSidePanel.
 -ContextualTasksComposeboxHandlerUnitTest.*
 -ContextualTasksUiTest.IsWebUIEnabled_OffTheRecord
 -OmniboxComposeboxHandlerTest.ProcessContextAndOpenUrl_MultiTabWithActiveTabOpensSidePanel
